@@ -48,15 +48,21 @@ docker run -it --rm --name certbot_init \
 ```
 
 
-### 2. How to crack jira
+## 5. License Activation (Post-Install)
+
+Since this setup uses a custom image, you need to generate a license key manually during the setup wizard.
+
+1.  Open Jira in your browser and follow the setup steps.
+2.  When you reach the **License** step, copy the **Server ID** displayed on the screen.
+3.  Run the command below on your server (replace `YOUR_SERVER_ID` with the ID you copied):
 
 ```bash
-docker exec jira-srv java -jar /var/agent/atlassian-agent.jar \
+# Generate the license key using the agent inside the container
+docker exec jira java -jar /var/agent/atlassian-agent.jar \
     -d \
     -p jira \
-    -m Hello@world.com \
-    -n Hello@world.com \
-    -o your-org \
-    -s you-server-id-xxxx
-```
+    -m admin@example.com \
+    -n admin@example.com \
+    -o "My Organization" \
+    -s YOUR_SERVER_ID
 
