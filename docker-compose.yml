@@ -1,0 +1,76 @@
+services:
+  jira:
+    image: haxqer/jira:latest
+    container_name: jira
+    restart: unless-stopped
+    expose:
+      - "8080"
+    environment:
+      # Database Connection
+      - ATL_JDBC_URL=jdbc:postgresql://postgres:5432/jiradb
+      - ATL_JDBC_USER=jirauser
+      - ATL_JDBC_PASSWORD=mysecretpassword
+      - ATL_DB_DRIVER=org.postgresql.Driver
+      - ATL_DB_TYPE=postgres72
+      
+      # JVM Memory Allocation (Adjust based on server resources)
+      - JVM_MINIMUM_MEMORY=1024m
+      - JVM_MAXIMUM_MEMORY=4096m
+
+      # Reverse Proxy Configuration (IMPORTANT)
+      # TODO: Replace 'jira.example.com' with your actual domain
+      - ATL_PROXY_NAME=jira.example.com
+      - ATL_PROXY_PORT=443
+      - ATL_TOMCAT_SCHEME=https
+      - ATL_TOMCAT_SECURE=true
+      
+    depends_on:
+      - postgres
+    volumes:
+      # Persistent storage for Jira data
+      - ./jira_data:/var/atlassian/application-data/jira
+    networks:
+      - jira-network
+
+  postgres:
+    image: postgres:14-alpine
+    container_name: postgres_jira
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=jirauser
+      - POSTGRES_PASSWORD=mysecretpassword
+      - POSTGRES_DB=jiradb
+    volumes:
+      # Persistent storage for Database
+      - ./postgres_data:/var/lib/postgresql/data
+    networks:
+      - jira-network
+
+  nginx:
+    image: nginx:alpine
+    container_name: nginx_jira
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./certbot/conf:/etc/letsencrypt:ro
+      - ./certbot/www:/var/www/certbot:ro
+    depends_on:
+      - jira
+    networks:
+      - jira-network
+
+  certbot:
+    image: certbot/certbot
+    container_name: certbot
+    volumes:
+      - ./certbot/conf:/etc/letsencrypt
+      - ./certbot/www:/var/www/certbot
+    # Check for certificate renewal every 12 hours
+    entrypoint: "/bin/sh -c 'trap exit TERM; while :; do certbot renew; sleep 12h & wait $${!}; done;'"
+
+networks:
+  jira-network:
+    driver: bridge
