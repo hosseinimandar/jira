@@ -14,8 +14,8 @@ services:
       - ATL_DB_TYPE=postgres72
       
       # JVM Memory Allocation (Adjust based on server resources)
-      - JVM_MINIMUM_MEMORY=1024m
-      - JVM_MAXIMUM_MEMORY=4096m
+      - JVM_MINIMUM_MEMORY=4096mm
+      - JVM_MAXIMUM_MEMORY=8192m
 
       # Reverse Proxy Configuration (IMPORTANT)
       # TODO: Replace 'jira.example.com' with your actual domain
