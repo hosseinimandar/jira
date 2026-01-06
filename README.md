@@ -48,7 +48,7 @@ docker run -it --rm --name certbot_init \
 ```
 
 
-### 2. How to hack jira
+### 2. How to crack jira
 
 ```bash
 docker exec jira-srv java -jar /var/agent/atlassian-agent.jar \
